@@ -600,7 +600,29 @@
       }
     }
 
-  </style>
+  
+    .asistencia-vino{background:var(--success-soft);color:var(--success);border:1px solid rgba(62,207,142,.3)}
+    .asistencia-no_vino{background:var(--danger-soft);color:#ff8a8a;border:1px solid rgba(220,38,38,.3)}
+    .asistencia-pendiente{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--line)}
+    .asistencia-actions{margin-bottom:10px}
+    #dayOverrideSection .custom-schedule-form,#monthClosureSection .custom-schedule-form{align-items:end}
+    #dayOverrideSection button,#monthClosureSection button{min-height:52px}
+    .tab-off{display:none!important}
+    .tabs{display:flex;gap:6px;position:sticky;top:0;z-index:20;padding:8px;background:var(--bg-soft);border:1px solid var(--line);border-radius:16px}
+    .tabs button,.seg button{flex:1;min-height:46px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+    .tabs button.on,.seg button.on{background:var(--accent);color:#fff}
+    .tabs b:not(:empty){background:var(--warning);color:#000;border-radius:99px;padding:1px 7px;font-size:.75rem}
+    .seg{display:flex;gap:6px;margin:12px 0}
+    .money-now{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .hist-row{display:grid;grid-template-columns:1fr auto;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+    .hist-row small{display:block;color:var(--muted)}
+    .hist-row i{grid-column:1/-1;height:6px;border-radius:9px;background:var(--accent)}
+    .filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .filters input,.filters select{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--bg-soft);color:var(--text);font-size:16px;color-scheme:dark}
+    .filters input[type=search]{flex:1 1 220px}
+    @media(max-width:920px){.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-radius:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}.main-content{padding-bottom:96px!important}.toast{bottom:90px!important}}
+    @media(max-width:520px){.money-now{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
   <div class="mobile-topbar">
@@ -622,15 +644,6 @@
         <p>Control de citas, reservas, horarios y precios.</p>
       </div>
 
-      <nav class="sidebar-nav">
-        <a href="#dashboard" class="active">Dashboard</a>
-        <a href="#generatedSection">Generado</a>
-        <a href="#customScheduleSection">Horario personalizado</a>
-        <a href="#timeBlocksSection">Bloques de horas</a>
-        <a href="#appointmentsSection">Citas</a>
-        <a href="#toolsSection">Herramientas</a>
-      </nav>
-
       <div class="sidebar-footer">
         <p><strong>Usuario:</strong> <span id="currentUserLabel">invitado</span></p>
         <button id="logoutBtn" class="ghost-btn">Cerrar sesion</button>
@@ -638,6 +651,12 @@
     </aside>
 
     <main class="main-content">
+      <nav class="tabs" aria-label="Secciones">
+        <button type="button" data-tab="citas">Citas <b id="pendingDot"></b></button>
+        <button type="button" data-tab="ingresos">Ingresos</button>
+        <button type="button" data-tab="horario">Horario</button>
+        <button type="button" data-tab="ajustes">Ajustes</button>
+      </nav>
       <section class="topbar" id="dashboard">
         <div>
           <span class="eyebrow">Administracion</span>
@@ -667,44 +686,24 @@
           <div id="generatedApprovedBadge" class="badge-inline">0 citas aprobadas</div>
         </div>
         <p class="status-help">Calculado con las citas aprobadas y el precio de cada servicio.</p>
-        <div class="generated-grid">
+        <div class="generated-grid money-now">
           <article class="generated-card"><span>Semana</span><strong id="generatedWeek">RD$0</strong><small id="generatedWeekCount">0 citas</small></article>
           <article class="generated-card"><span>Mes</span><strong id="generatedMonth">RD$0</strong><small id="generatedMonthCount">0 citas</small></article>
           <article class="generated-card"><span>Año</span><strong id="generatedYear">RD$0</strong><small id="generatedYearCount">0 citas</small></article>
+          <article class="generated-card"><span>Por cobrar (pendientes)</span><strong id="moneyPending">RD$0</strong><small id="moneyPendingCount">0 citas</small></article>
         </div>
       </section>
 
-      <section class="status-card generated-section" id="weeklyHistorySection">
-        <div class="status-head">
-          <div>
-            <span class="eyebrow">Historial</span>
-            <h3>Ingresos guardados por semana</h3>
-          </div>
+      <section class="status-card generated-section" id="historySection">
+        <div class="status-head"><h3>Historial</h3><button type="button" class="ghost-btn" id="csvBtn">Descargar Excel (CSV)</button></div>
+        <div class="seg">
+          <button type="button" data-h="weeklyHistoryGrid" class="on">Semanas</button>
+          <button type="button" data-h="monthlyHistoryGrid">Meses</button>
+          <button type="button" data-h="yearlyHistoryGrid">Años</button>
         </div>
-        <p class="status-help">Estos totales quedan guardados de forma permanente aunque borres o venzan las citas.</p>
-        <div class="generated-grid" id="weeklyHistoryGrid"></div>
-      </section>
-
-      <section class="status-card generated-section" id="monthlyHistorySection">
-        <div class="status-head">
-          <div>
-            <span class="eyebrow">Historial</span>
-            <h3>Ingresos guardados por mes</h3>
-          </div>
-        </div>
-        <p class="status-help">Estos totales quedan guardados de forma permanente aunque borres o venzan las citas.</p>
-        <div class="generated-grid" id="monthlyHistoryGrid"></div>
-      </section>
-
-      <section class="status-card generated-section" id="yearlyHistorySection">
-        <div class="status-head">
-          <div>
-            <span class="eyebrow">Historial</span>
-            <h3>Ingresos guardados por año</h3>
-          </div>
-        </div>
-        <p class="status-help">Suma de todos los meses guardados en cada año.</p>
-        <div class="generated-grid" id="yearlyHistoryGrid"></div>
+        <div class="hist" id="weeklyHistoryGrid"></div>
+        <div class="hist hidden" id="monthlyHistoryGrid"></div>
+        <div class="hist hidden" id="yearlyHistoryGrid"></div>
       </section>
 
       <section class="status-card">
@@ -732,6 +731,41 @@
           <button id="toggleExtendedHoursBtn" class="warning-btn">Horario extendido</button>
           <button id="openServicesModalBtn" class="primary-btn">Ver servicios</button>
         </div>
+      </section>
+
+      <section class="status-card" id="dayOverrideSection">
+        <div class="status-head">
+          <div>
+            <span class="eyebrow">Días especiales</span>
+            <h3>Abrir o cerrar un día puntual</h3>
+          </div>
+          <div id="dayOverrideCountBadge" class="badge-inline">0 días con cambio</div>
+        </div>
+        <p class="status-help">Elige cualquier fecha (hoy o futura) y fuerzala abierta o cerrada, sin tocar el resto del calendario. Util para un feriado suelto o para abrir un domingo especifico.</p>
+        <div class="time-block-form custom-schedule-form">
+          <div class="field"><label for="dayOverrideDate">Fecha</label><input id="dayOverrideDate" type="date" /></div>
+          <button id="forceOpenDayBtn" class="success-btn" type="button">Abrir este día</button>
+          <button id="forceCloseDayBtn" class="danger-btn" type="button">Cerrar este día</button>
+          <button id="clearDayOverrideBtn" class="ghost-btn" type="button">Quitar cambio</button>
+        </div>
+        <div id="dayOverrideList" class="time-block-list"></div>
+      </section>
+
+      <section class="status-card" id="monthClosureSection">
+        <div class="status-head">
+          <div>
+            <span class="eyebrow">Días especiales</span>
+            <h3>Cerrar un mes completo</h3>
+          </div>
+          <div id="monthClosureCountBadge" class="badge-inline">0 meses cerrados</div>
+        </div>
+        <p class="status-help">Para vacaciones o remodelación: cierra todos los días de ese mes de una vez. Si necesitas abrir un día suelto dentro de un mes cerrado, usa la herramienta de arriba.</p>
+        <div class="time-block-form custom-schedule-form">
+          <div class="field"><label for="monthClosureInput">Mes</label><input id="monthClosureInput" type="month" /></div>
+          <div class="field"><label for="monthClosureReason">Motivo (opcional)</label><input id="monthClosureReason" type="text" maxlength="80" placeholder="Vacaciones, remodelación..." /></div>
+          <button id="saveMonthClosureBtn" class="danger-btn" type="button">Cerrar este mes</button>
+        </div>
+        <div id="monthClosureList" class="time-block-list"></div>
       </section>
 
       <section class="status-card" id="customScheduleSection">
@@ -840,6 +874,14 @@
           <div class="table-actions"><button id="exportBtn" class="ghost-btn">Exportar JSON</button></div>
         </div>
 
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Buscar nombre o teléfono" aria-label="Buscar cita" />
+          <select id="statusFilter" aria-label="Estado"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="approved">Aprobadas</option><option value="cancelled">Canceladas</option></select>
+          <input id="dateFilter" type="date" aria-label="Fecha" />
+          <button type="button" class="ghost-btn" id="todayBtn">Hoy</button>
+          <button type="button" class="ghost-btn" id="clearFiltersBtn">Limpiar</button>
+        </div>
+
         <div id="emptyState" class="empty-state hidden">
           <h4>No hay citas para mostrar</h4>
           <p>Cuando entren reservas desde la web apareceran aqui.</p>
@@ -864,6 +906,11 @@
 
       <section class="tools-grid" id="toolsSection">
         
+        <article class="tool-card">
+          <h3>Servicios y precios</h3>
+          <p>Agrega, edita o elimina servicios.</p>
+          <button type="button" class="primary-btn" id="servicesShortcut">Editar servicios</button>
+        </article>
         <article class="tool-card">
           <span class="eyebrow">Mantenimiento</span>
           <h3>Vaciar todo</h3>
@@ -944,6 +991,7 @@
     const customClosuresRef = db.ref("customClosures");
     const servicesRef = db.ref("services");
     const dailyOverridesRef = db.ref("dailyOverrides");
+    const monthClosuresRef = db.ref("monthClosures");
 
     const appointmentsTableBody = document.getElementById("appointmentsTableBody");
     const mobileCards = document.getElementById("mobileCards");
@@ -1022,6 +1070,17 @@
     const resetCustomSchedBtn = document.getElementById("resetCustomSchedBtn");
     const customScheduleList = document.getElementById("customScheduleList");
     const customScheduleCountBadge = document.getElementById("customScheduleCountBadge");
+    const dayOverrideDate = document.getElementById("dayOverrideDate");
+    const forceOpenDayBtn = document.getElementById("forceOpenDayBtn");
+    const forceCloseDayBtn = document.getElementById("forceCloseDayBtn");
+    const clearDayOverrideBtn = document.getElementById("clearDayOverrideBtn");
+    const dayOverrideList = document.getElementById("dayOverrideList");
+    const dayOverrideCountBadge = document.getElementById("dayOverrideCountBadge");
+    const monthClosureInput = document.getElementById("monthClosureInput");
+    const monthClosureReason = document.getElementById("monthClosureReason");
+    const saveMonthClosureBtn = document.getElementById("saveMonthClosureBtn");
+    const monthClosureList = document.getElementById("monthClosureList");
+    const monthClosureCountBadge = document.getElementById("monthClosureCountBadge");
 
     let appointments = [];
     let ingresosData = {};
@@ -1033,6 +1092,7 @@
     let tuesdayOpen = false;
     let extendedHours = false;
     let dailyOverrides = {};
+    let monthClosures = {};
     let isFirstServicesLoad = true;
     let deletingExpiredAppointments = false;
 
@@ -1182,7 +1242,8 @@
         slots: Array.isArray(appointment?.slots) ? appointment.slots : [],
         clientToken: appointment?.clientToken || "",
         anonimo: Boolean(appointment?.anonimo),
-        status: normalizeStatus(appointment?.status)
+        status: normalizeStatus(appointment?.status),
+        asistencia: appointment?.asistencia === "vino" || appointment?.asistencia === "no_vino" ? appointment.asistencia : null
       };
     }
 
@@ -1350,6 +1411,11 @@
           breaks: []
         };
         return finalConfig;
+      }
+
+      const monthKey = dateString.slice(0, 7);
+      if (monthClosures[monthKey] && !override?.forceOpen) {
+        return null;
       }
 
       if (dateString === today && !shopIsOpen && !override?.forceOpen) {
@@ -1589,6 +1655,16 @@
 
     function setDefaultCustomSchedValues() {
       const today = getTodayISO();
+      if (dayOverrideDate) {
+        dayOverrideDate.min = today;
+        if (!dayOverrideDate.value) dayOverrideDate.value = today;
+      }
+      if (monthClosureInput && !monthClosureInput.value) {
+        monthClosureInput.min = today.slice(0, 7);
+        monthClosureInput.value = today.slice(0, 7);
+      } else if (monthClosureInput) {
+        monthClosureInput.min = today.slice(0, 7);
+      }
       if (customSchedDate) {
         customSchedDate.min = today;
         if (!customSchedDate.value) customSchedDate.value = today;
@@ -2026,7 +2102,9 @@
       } else if (!todayConfig) {
         const todayDay = getDayFromDate(today);
 
-        if (todayDay === 0 && !sundayOpen && !todayOverride?.forceOpen) {
+        if (monthClosures[today.slice(0, 7)] && !todayOverride?.forceOpen) {
+          shopStatusBadge.textContent = "Mes cerrado";
+        } else if (todayDay === 0 && !sundayOpen && !todayOverride?.forceOpen) {
           shopStatusBadge.textContent = "Domingo cerrado";
         } else if (todayDay === 2 && !tuesdayOpen && !todayOverride?.forceOpen) {
           shopStatusBadge.textContent = "Martes cerrado";
@@ -2163,6 +2241,135 @@
       });
     }
 
+    function setDayOverride(fecha, forceOpen, forceClosed) {
+      if (!requireAuthAction()) return;
+      if (!fecha) return showToast("Elige una fecha");
+      const today = getTodayISO();
+      if (fecha < today) return showToast("No puedes editar una fecha pasada");
+
+      const updates = {
+        [`dailyOverrides/${fecha}/forceOpen`]: Boolean(forceOpen),
+        [`dailyOverrides/${fecha}/forceClosed`]: Boolean(forceClosed),
+        [`dailyOverrides/${fecha}/updatedAt`]: new Date().toISOString()
+      };
+      if (fecha === today) {
+        updates["shopStatus/isOpen"] = forceClosed ? false : true;
+        updates["shopStatus/updatedAt"] = new Date().toISOString();
+      }
+
+      firebase.database().ref().update(updates)
+        .then(() => showToast(forceOpen ? `${formatDate(fecha)} quedó abierto` : `${formatDate(fecha)} quedó cerrado`))
+        .catch(() => showToast("No se pudo guardar el cambio"));
+    }
+
+    function clearDayOverride(fecha) {
+      if (!requireAuthAction()) return;
+      if (!fecha) return showToast("Elige una fecha");
+      const today = getTodayISO();
+      const updates = { [`dailyOverrides/${fecha}`]: null };
+      if (fecha === today) updates["shopStatus/updatedAt"] = new Date().toISOString();
+
+      firebase.database().ref().update(updates)
+        .then(() => showToast(`Se restauró el horario normal del ${formatDate(fecha)}`))
+        .catch(() => showToast("No se pudo quitar el cambio"));
+    }
+
+    function renderDayOverrides() {
+      if (!dayOverrideList || !dayOverrideCountBadge) return;
+      const today = getTodayISO();
+      const entries = Object.entries(dailyOverrides)
+        .filter(([fecha, data]) => fecha >= today && (data?.forceOpen === true || data?.forceClosed === true))
+        .sort(([a], [b]) => a.localeCompare(b));
+
+      dayOverrideCountBadge.textContent = `${entries.length} ${entries.length === 1 ? "día con cambio" : "días con cambio"}`;
+
+      if (!entries.length) {
+        dayOverrideList.innerHTML = '<div class="empty-state"><h4>Sin cambios puntuales</h4><p>Los días que fuerces abiertos o cerrados aparecerán aquí.</p></div>';
+        return;
+      }
+
+      dayOverrideList.innerHTML = entries.map(([fecha, data]) => `
+        <article class="time-block-item">
+          <div style="flex:1;min-width:0;">
+            <h4>${escapeHTML(formatDate(fecha))}${fecha === today ? ' <span class="mini-pill">Hoy</span>' : ""}</h4>
+            <p><span class="mini-pill ${data.forceClosed ? "asistencia-no_vino" : "asistencia-vino"}">${data.forceClosed ? "Forzado cerrado" : "Forzado abierto"}</span></p>
+          </div>
+          <div class="time-block-actions">
+            <button class="danger-btn" type="button" data-clear-day-override="${escapeHTMLAttr(fecha)}">Quitar</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function formatMonthInputLabel(monthKey) {
+      const [year, month] = String(monthKey).split("-").map(Number);
+      if (!year || !month) return monthKey;
+      const label = new Date(year, month - 1, 1).toLocaleDateString("es-DO", { month: "long", year: "numeric" });
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
+    function saveMonthClosure() {
+      if (!requireAuthAction()) return;
+      const monthKey = monthClosureInput?.value || "";
+      const reason = monthClosureReason?.value.trim() || "";
+      const currentMonthKey = getTodayISO().slice(0, 7);
+
+      if (!monthKey) return showToast("Elige un mes");
+      if (monthKey < currentMonthKey) return showToast("No puedes cerrar un mes pasado");
+      if (monthClosures[monthKey] && !confirm(`El mes de ${formatMonthInputLabel(monthKey)} ya está cerrado. Actualizar el motivo?`)) return;
+
+      monthClosuresRef.child(monthKey).set({ reason: reason || null, createdAt: new Date().toISOString() })
+        .then(() => {
+          showToast(`${formatMonthInputLabel(monthKey)} quedó cerrado por completo`);
+          if (monthClosureReason) monthClosureReason.value = "";
+        })
+        .catch(() => showToast("No se pudo cerrar el mes"));
+    }
+
+    function deleteMonthClosure(monthKey) {
+      if (!requireAuthAction()) return;
+      if (!confirm(`Reabrir ${formatMonthInputLabel(monthKey)}? Los días volverán a su horario normal.`)) return;
+      monthClosuresRef.child(monthKey).remove()
+        .then(() => showToast("Mes reabierto"))
+        .catch(() => showToast("No se pudo reabrir el mes"));
+    }
+
+    function renderMonthClosures() {
+      if (!monthClosureList || !monthClosureCountBadge) return;
+      const currentMonthKey = getTodayISO().slice(0, 7);
+      const keys = Object.keys(monthClosures).filter(key => key >= currentMonthKey).sort();
+
+      monthClosureCountBadge.textContent = `${keys.length} ${keys.length === 1 ? "mes cerrado" : "meses cerrados"}`;
+
+      if (!keys.length) {
+        monthClosureList.innerHTML = '<div class="empty-state"><h4>No hay meses cerrados</h4><p>Cierra un mes completo arriba para vacaciones o remodelación.</p></div>';
+        return;
+      }
+
+      monthClosureList.innerHTML = keys.map(key => {
+        const reason = monthClosures[key]?.reason;
+        return `
+        <article class="time-block-item">
+          <div style="flex:1;min-width:0;">
+            <h4>${escapeHTML(formatMonthInputLabel(key))}</h4>
+            <p>${reason ? escapeHTML(reason) : "Cerrado todo el mes"}</p>
+          </div>
+          <div class="time-block-actions">
+            <button class="danger-btn" type="button" data-delete-month-closure="${escapeHTMLAttr(key)}">Reabrir mes</button>
+          </div>
+        </article>
+      `;
+      }).join("");
+    }
+
+    function listenMonthClosures() {
+      monthClosuresRef.on("value", snapshot => {
+        monthClosures = snapshot.val() || {};
+        renderMonthClosures();
+        renderShopStatusUI();
+      });
+    }
+
     function clearTodayOverride() {
       if (!requireAuthAction()) return;
       const today = getTodayISO();
@@ -2192,6 +2399,43 @@
         const matchesDate = !date || appointment.fecha === date;
         return matchesSearch && matchesStatus && matchesDate;
       }).sort((a, b) => `${a.fecha} ${to24Hour(a.hora)}`.localeCompare(`${b.fecha} ${to24Hour(b.hora)}`));
+    }
+
+    function getAsistenciaLabel(asistencia) {
+      if (asistencia === "vino") return "Vino";
+      if (asistencia === "no_vino") return "No vino";
+      return "Sin marcar";
+    }
+
+    // Deja el telefono en formato internacional para WhatsApp (Republica Dominicana).
+    function phoneToWhatsapp(telefono) {
+      let digits = String(telefono || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length === 10) digits = "1" + digits;
+      else if (digits.length === 11 && digits.startsWith("1")) { /* ya tiene codigo de pais */ }
+      return digits;
+    }
+
+    function openNoShowWhatsapp(appointment) {
+      const phone = phoneToWhatsapp(appointment.telefono);
+      const mensaje = `Hola ${appointment.nombre}, notamos que no llegaste a tu cita en La Pinta Barber el ${formatDate(appointment.fecha)} a las ${appointment.hora}. Por quedar mal sin avisar debes RD$200. Puedes pagarlos por transferencia o en tu proxima visita. Gracias por tu comprension.`;
+      if (!phone) {
+        showToast("Este cliente no tiene un telefono valido");
+        return;
+      }
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}`, "_blank");
+    }
+
+    async function setAsistencia(id, asistencia) {
+      if (!requireAuthAction()) return;
+      try {
+        const appointment = appointments.find(item => item.id === id);
+        await appointmentsRef.child(id).update({ asistencia, updatedAt: new Date().toISOString() });
+        if (asistencia === "no_vino" && appointment) openNoShowWhatsapp(appointment);
+        showToast(asistencia === "vino" ? "Marcado: vino a la cita" : "Marcado: no vino. Abriendo WhatsApp...");
+      } catch (error) {
+        showToast("No se pudo guardar la asistencia");
+      }
     }
 
     function getStatusLabel(status) {
@@ -2360,90 +2604,63 @@
       return label.charAt(0).toUpperCase() + label.slice(1);
     }
 
-    function renderMonthlyHistory(monthKeys) {
-      if (!monthlyHistoryGrid) return;
-      const sortedKeys = [...monthKeys].sort().reverse();
-      if (!sortedKeys.length) {
-        monthlyHistoryGrid.innerHTML = `<p class="status-help">Aun no hay meses guardados en el historial.</p>`;
-        return;
-      }
-      monthlyHistoryGrid.innerHTML = sortedKeys.map(key => {
-        const entry = ingresosData[key] || {};
-        const total = Number(entry.total || 0);
-        const count = Number(entry.count || 0);
-        return `<article class="generated-card"><span>${formatMonthLabel(key)}</span><strong>${formatMoney(total)}</strong><small>${count} ${count === 1 ? "cita" : "citas"}</small></article>`;
-      }).join("");
+    // Historial guardado + citas aprobadas todavía activas, agrupado por semana, mes o año.
+    function buildTotals(archive, keyOf, archiveKeyOf = k => k) {
+      const out = {};
+      const add = (key, total, count) => {
+        if (!key) return;
+        out[key] = out[key] || { total: 0, count: 0 };
+        out[key].total += Number(total || 0);
+        out[key].count += Number(count || 0);
+      };
+      Object.entries(archive).forEach(([k, e]) => add(archiveKeyOf(k), e?.total, e?.count));
+      appointments.filter(a => a.status === "approved").forEach(a => add(keyOf(a.fecha), getAppointmentAmount(a), 1));
+      return out;
     }
 
-    function renderWeeklyHistory(weekKeys) {
-      if (!weeklyHistoryGrid) return;
-      const sortedKeys = [...weekKeys].sort().reverse();
-      if (!sortedKeys.length) {
-        weeklyHistoryGrid.innerHTML = `<p class="status-help">Aun no hay semanas guardadas en el historial.</p>`;
-        return;
-      }
-      weeklyHistoryGrid.innerHTML = sortedKeys.map(key => {
-        const entry = ingresosSemanaData[key] || {};
-        const total = Number(entry.total || 0);
-        const count = Number(entry.count || 0);
-        return `<article class="generated-card"><span>${formatWeekLabel(key)}</span><strong>${formatMoney(total)}</strong><small>${count} ${count === 1 ? "cita" : "citas"}</small></article>`;
-      }).join("");
+    const citasText = n => `${n} ${n === 1 ? "cita" : "citas"}`;
+    let historyTotals = {};
+
+    function renderHistory(grid, totals, label) {
+      const keys = Object.keys(totals).sort().reverse();
+      const max = Math.max(1, ...keys.map(k => totals[k].total));
+      grid.innerHTML = keys.map(k => `<div class="hist-row"><span>${label(k)}<small>${citasText(totals[k].count)}</small></span><strong>${formatMoney(totals[k].total)}</strong><i style="width:${totals[k].total / max * 100}%"></i></div>`).join("")
+        || `<p class="status-help">Aún no hay ingresos. Aparecen al aprobar citas.</p>`;
     }
 
-    function renderYearlyHistory() {
-      if (!yearlyHistoryGrid) return;
-      const totalsByYear = {};
-
-      Object.entries(ingresosData).forEach(([key, entry]) => {
-        const year = key.slice(0, 4);
-        if (!/^\d{4}$/.test(year)) return;
-        if (!totalsByYear[year]) totalsByYear[year] = { total: 0, count: 0 };
-        totalsByYear[year].total += Number(entry?.total || 0);
-        totalsByYear[year].count += Number(entry?.count || 0);
-      });
-
-      const years = Object.keys(totalsByYear).sort().reverse();
-      if (!years.length) {
-        yearlyHistoryGrid.innerHTML = `<p class="status-help">Aun no hay años guardados en el historial.</p>`;
-        return;
-      }
-
-      yearlyHistoryGrid.innerHTML = years.map(year => {
-        const entry = totalsByYear[year];
-        return `<article class="generated-card"><span>${year}</span><strong>${formatMoney(entry.total)}</strong><small>${entry.count} ${entry.count === 1 ? "cita" : "citas"}</small></article>`;
-      }).join("");
-    }
-
-    // Ingresos = lo que ya quedo guardado permanentemente en el historial (ingresosData / ingresosSemanaData)
-    // + lo que todavia esta "en vivo" en appointments (citas aprobadas que aun no vencen).
-    // Asi el numero nunca baja aunque una cita se borre por vencimiento o limpieza manual.
     function renderGeneratedStats() {
-      const todayISO = getTodayISO();
-      const currentMonthKey = todayISO.slice(0, 7);
-      const currentWeekKey = getWeekKey(todayISO);
-      const currentYearKey = todayISO.slice(0, 4);
+      const today = getTodayISO();
+      const weeks = buildTotals(ingresosSemanaData, getWeekKey);
+      const months = buildTotals(ingresosData, getMonthKey);
+      const years = buildTotals(ingresosData, getYearKey, k => k.slice(0, 4));
+      historyTotals = { Semana: weeks, Mes: months, "Año": years };
+      const zero = { total: 0, count: 0 };
 
-      const approved = appointments.filter(item => item.status === "approved");
+      const before = new Date(today + "T00:00:00");
+      before.setDate(before.getDate() - 7);
+      const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const lastWeek = weeks[getWeekKey(iso(before))] || zero;
+      const prev = new Date(today + "T00:00:00");
+      prev.setDate(0);
+      const lastMonth = months[iso(prev).slice(0, 7)] || zero;
 
-      const monthItemsLive = approved.filter(item => getMonthKey(item.fecha) === currentMonthKey);
-      const weekItemsLive = approved.filter(item => getWeekKey(item.fecha) === currentWeekKey);
-      const yearItemsLive = approved.filter(item => getYearKey(item.fecha) === currentYearKey);
+      const week = weeks[getWeekKey(today)] || zero;
+      const month = months[today.slice(0, 7)] || zero;
+      setGeneratedCard(generatedWeek, generatedWeekCount, week);
+      setGeneratedCard(generatedMonth, generatedMonthCount, month);
+      setGeneratedCard(generatedYear, generatedYearCount, years[today.slice(0, 4)] || zero);
+      generatedWeekCount.textContent += ` · anterior: ${formatMoney(lastWeek.total)}`;
+      generatedMonthCount.textContent += ` · anterior: ${formatMoney(lastMonth.total)}`;
+      generatedApprovedBadge.textContent = `Promedio del mes: ${formatMoney(month.count ? month.total / month.count : 0)} por cita`;
 
-      const monthSummary = combineSummaries(getArchivedSummary([currentMonthKey]), summarizeGenerated(monthItemsLive));
-      const weekSummary = combineSummaries(getArchivedSummaryWeek([currentWeekKey]), summarizeGenerated(weekItemsLive));
-      const yearSummary = combineSummaries(getArchivedSummaryForYear(currentYearKey), summarizeGenerated(yearItemsLive));
+      const pending = summarizeGenerated(appointments.filter(a => a.status === "pending"));
+      document.getElementById("moneyPending").textContent = formatMoney(pending.total);
+      document.getElementById("moneyPendingCount").textContent = citasText(pending.count);
+      document.getElementById("pendingDot").textContent = pending.count || "";
 
-      if (generatedApprovedBadge) {
-        generatedApprovedBadge.textContent = `${monthSummary.count} ${monthSummary.count === 1 ? "cita aprobada" : "citas aprobadas"}`;
-      }
-
-      setGeneratedCard(generatedWeek, generatedWeekCount, weekSummary);
-      setGeneratedCard(generatedMonth, generatedMonthCount, monthSummary);
-      setGeneratedCard(generatedYear, generatedYearCount, yearSummary);
-
-      renderWeeklyHistory(Object.keys(ingresosSemanaData));
-      renderMonthlyHistory(Object.keys(ingresosData));
-      renderYearlyHistory();
+      renderHistory(weeklyHistoryGrid, weeks, formatWeekLabel);
+      renderHistory(monthlyHistoryGrid, months, formatMonthLabel);
+      renderHistory(yearlyHistoryGrid, years, k => k);
     }
 
     function renderStats() {
@@ -2488,6 +2705,7 @@
             <span class="status-pill ${escapeHTML(appointment.status)}">${escapeHTML(getStatusLabel(appointment.status))}</span>
           </td>
           <td>
+            ${appointment.status === "approved" ? `<span class="status-pill asistencia-${escapeHTML(appointment.asistencia || "pendiente")}">${escapeHTML(getAsistenciaLabel(appointment.asistencia))}</span>` : ""}
             <button class="compact-detail-btn" type="button" data-action="details" data-appointment-id="${escapeHTMLAttr(appointment.id)}">Ver datos</button>
           </td>
         </tr>
@@ -2522,6 +2740,7 @@
               </div>
               <div>
                 <span class="status-pill ${escapeHTML(appointment.status)}">${escapeHTML(getStatusLabel(appointment.status))}</span>
+                ${appointment.status === "approved" ? `<br><span class="status-pill asistencia-${escapeHTML(appointment.asistencia || "pendiente")}">${escapeHTML(getAsistenciaLabel(appointment.asistencia))}</span>` : ""}
               </div>
               <div>
                 <button class="compact-detail-btn" type="button" data-action="details" data-appointment-id="${escapeHTMLAttr(appointment.id)}">Ver datos</button>
@@ -2556,6 +2775,12 @@
         ${detailInfo("Fecha", formatDate(appointment.fecha))}
         ${detailInfo("Hora", `${appointment.hora || "Sin hora"} - ${String(appointment.duration || 0)} min`)}
         ${detailInfo("Estado", getStatusLabel(appointment.status))}
+        ${appointment.status === "approved" ? detailInfo("Asistio", getAsistenciaLabel(appointment.asistencia)) : ""}
+        ${appointment.status === "approved" ? `
+        <div class="detail-modal-actions asistencia-actions">
+          <button type="button" class="success-btn" data-action="asistio" data-appointment-id="${escapeHTMLAttr(appointment.id)}">Vino</button>
+          <button type="button" class="danger-btn" data-action="no-asistio" data-appointment-id="${escapeHTMLAttr(appointment.id)}">No vino (cobrar RD$200)</button>
+        </div>` : ""}
         <div class="detail-modal-actions">
           <button type="button" data-action="approve" data-appointment-id="${escapeHTMLAttr(appointment.id)}">Aprobar</button>
           <button type="button" data-action="cancel" data-appointment-id="${escapeHTMLAttr(appointment.id)}">Cancelar</button>
@@ -2591,6 +2816,14 @@
         closeAppointmentDetails();
       } else if (action === "delete") {
         deleteAppointment(appointmentId);
+        closeAppointmentDetails();
+      } else if (action === "asistio") {
+        setAsistencia(appointmentId, "vino");
+        closeAppointmentDetails();
+      } else if (action === "no-asistio") {
+        if (confirm("Confirmas que el cliente no vino? Se le enviara un mensaje de WhatsApp cobrando RD$200.")) {
+          setAsistencia(appointmentId, "no_vino");
+        }
         closeAppointmentDetails();
       }
     }
@@ -2696,6 +2929,8 @@
       renderShopStatusUI();
       renderServicesEditor();
       renderTimeBlocks();
+      renderDayOverrides();
+      renderMonthClosures();
       showToast("Panel actualizado");
     }
 
@@ -2764,6 +2999,7 @@
         dailyOverrides = snapshot.val() || {};
         renderShopStatusUI();
         renderCustomSchedules();
+        renderDayOverrides();
       });
     }
 
@@ -2815,6 +3051,18 @@
       toggleSundayBtn?.addEventListener("click", toggleSundayState);
       toggleTuesdayBtn?.addEventListener("click", toggleTuesdayState);
       toggleExtendedHoursBtn?.addEventListener("click", toggleExtendedHoursState);
+      forceOpenDayBtn?.addEventListener("click", () => setDayOverride(dayOverrideDate?.value, true, false));
+      forceCloseDayBtn?.addEventListener("click", () => setDayOverride(dayOverrideDate?.value, false, true));
+      clearDayOverrideBtn?.addEventListener("click", () => clearDayOverride(dayOverrideDate?.value));
+      dayOverrideList?.addEventListener("click", event => {
+        const btn = event.target.closest("button[data-clear-day-override]");
+        if (btn) clearDayOverride(btn.dataset.clearDayOverride);
+      });
+      saveMonthClosureBtn?.addEventListener("click", saveMonthClosure);
+      monthClosureList?.addEventListener("click", event => {
+        const btn = event.target.closest("button[data-delete-month-closure]");
+        if (btn) deleteMonthClosure(btn.dataset.deleteMonthClosure);
+      });
       saveCustomSchedBtn?.addEventListener("click", saveCustomSchedule);
       resetCustomSchedBtn?.addEventListener("click", resetCustomScheduleForm);
       customSchedDate?.addEventListener("change", loadCustomScheduleForSelectedDate);
@@ -2898,12 +3146,38 @@
       listenIngresosSemana();
       listenShopStatus();
       listenDailyOverrides();
+      listenMonthClosures();
       listenServices();
       listenCustomClosures();
       setDefaultTimeBlockValues();
       setDefaultCustomSchedValues();
       setInterval(autoDeleteExpiredAppointments, 60000);
     }
+
+    const TABS = { citas: [".stats-grid", ".table-card"], ingresos: ["#generatedSection", "#historySection"],
+      horario: [".status-card:not([id])", "#dayOverrideSection", "#monthClosureSection", "#customScheduleSection", "#timeBlocksSection"], ajustes: ["#toolsSection"] };
+    function showTab(name) {
+      Object.entries(TABS).forEach(([tab, list]) => list.forEach(sel => document.querySelector(".main-content " + sel).classList.toggle("tab-off", tab !== name)));
+      document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+      history.replaceState(null, "", "#" + name);
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+    document.querySelectorAll("[data-h]").forEach(b => b.onclick = () => document.querySelectorAll("[data-h]").forEach(o => {
+      o.classList.toggle("on", o === b);
+      document.getElementById(o.dataset.h).classList.toggle("hidden", o !== b);
+    }));
+    document.getElementById("todayBtn").onclick = () => { dateFilter.value = getTodayISO(); renderAll(); };
+    document.getElementById("servicesShortcut").onclick = openServicesModal;
+    document.getElementById("csvBtn").onclick = () => {
+      const rows = [["Tipo", "Periodo", "Citas", "Total RD$"]];
+      Object.entries(historyTotals).forEach(([type, t]) => Object.keys(t).sort().forEach(k => rows.push([type, k, t[k].count, t[k].total])));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.join(",")).join("\n")], { type: "text/csv" }));
+      a.download = "ingresos-la-pinta.csv";
+      a.click();
+    };
+    showTab(TABS[location.hash.slice(1)] ? location.hash.slice(1) : "citas");
 
     boot();
   </script>
