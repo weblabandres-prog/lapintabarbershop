@@ -2442,7 +2442,7 @@
         return false;
       }
 
-      const mensaje = `Hola ${appointment.nombre}, notamos que no llegaste a tu cita en La Pinta Barber el ${formatDate(appointment.fecha)} a las ${appointment.hora}. Por quedar mal sin avisar debes RD$200. Puedes pagarlos por transferencia o en tu proxima visita. Gracias por tu comprension.`;
+      const mensaje = `Hola ${appointment.nombre}, notamos que no llegaste a tu cita en La Pinta Barber el ${formatDate(appointment.fecha)} a las ${appointment.hora}. Por quedar mal sin avisar debes RD$300. Puedes pagarlos por transferencia o en tu proxima visita. Gracias por tu comprension.`;
       const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}`;
 
       // Abrir el enlace durante el clic del usuario. Si se espera a Firebase,
@@ -2816,7 +2816,7 @@
         ${appointment.status === "approved" ? `
         <div class="detail-modal-actions asistencia-actions">
           <button type="button" class="success-btn" data-action="asistio" data-appointment-id="${escapeHTMLAttr(appointment.id)}">Vino</button>
-          <button type="button" class="danger-btn" data-action="no-asistio" data-appointment-id="${escapeHTMLAttr(appointment.id)}">No vino (cobrar RD$200)</button>
+          <button type="button" class="danger-btn" data-action="no-asistio" data-appointment-id="${escapeHTMLAttr(appointment.id)}">No vino (cobrar RD$300)</button>
         </div>` : ""}
         <div class="detail-modal-actions">
           <button type="button" data-action="approve" data-appointment-id="${escapeHTMLAttr(appointment.id)}">Aprobar</button>
@@ -2858,7 +2858,7 @@
         setAsistencia(appointmentId, "vino");
         closeAppointmentDetails();
       } else if (action === "no-asistio") {
-        if (confirm("Confirmas que el cliente no vino? Se preparara un mensaje de WhatsApp cobrando RD$200.")) {
+        if (confirm("Confirmas que el cliente no vino? Se preparara un mensaje de WhatsApp cobrando RD$300.")) {
           // Este clic abre WhatsApp antes de iniciar la escritura asíncrona en Firebase.
           const appointment = appointments.find(item => item.id === appointmentId);
           const whatsappAbierto = appointment ? openNoShowWhatsapp(appointment) : false;
