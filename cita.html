@@ -2791,6 +2791,7 @@
     const customClosuresRef = db.ref("customClosures");
     const servicesRef = db.ref("services");
     const dailyOverridesRef = db.ref("dailyOverrides");
+    const monthClosuresRef = db.ref("monthClosures");
 
     const bookingForm = document.getElementById("bookingForm");
     const fechaInput = document.getElementById("fecha");
@@ -2835,6 +2836,7 @@
     let extendedHours = false;
     let customClosures = {};
     let dailyOverrides = {};
+    let monthClosures = {};
     let requestedServiceFromURL = "";
     let requestedDateFromURL = "";
     let requestedHourFromURL = "";
@@ -3445,6 +3447,11 @@
       }
 
       if (dateString === today && !shopIsOpen && !override?.forceOpen) {
+        return null;
+      }
+
+      const monthKey = dateString.slice(0, 7);
+      if (monthClosures[monthKey] && !override?.forceOpen) {
         return null;
       }
 
@@ -4070,6 +4077,14 @@
         updateSummary();
       }, error => {
         console.warn("No se pudieron cargar los ajustes del día:", error);
+      });
+      monthClosuresRef.on("value", snapshot => {
+        monthClosures = snapshot.val() || {};
+        updateShopStatusBadge();
+        renderHours();
+        updateSummary();
+      }, error => {
+        console.warn("No se pudieron cargar los cierres por mes:", error);
       });
     }
 
