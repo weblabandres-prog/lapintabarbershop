@@ -1318,6 +1318,7 @@
     const shopStatusRef = db.ref("shopStatus");
     const customClosuresRef = db.ref("customClosures");
     const dailyOverridesRef = db.ref("dailyOverrides");
+    const monthClosuresRef = db.ref("monthClosures");
 
     // IMPORTANTE: coloca aquí el WhatsApp real del barbero en formato internacional.
     // Ejemplo RD: 18095551234. Sin espacios, sin guiones y sin el signo +.
@@ -1353,6 +1354,7 @@
     let extendedHours = false;
     let customClosures = {};
     let dailyOverrides = {};
+    let monthClosures = {};
 
     const normalWorkingDays = {
       0: null,
@@ -1812,6 +1814,11 @@
           end: formatTime12(override.customEnd),
           breaks: []
         };
+      }
+
+      const monthKey = dateString.slice(0, 7);
+      if (monthClosures[monthKey] && !override?.forceOpen) {
+        return null;
       }
 
       const day = getDayFromDate(dateString);
@@ -2459,6 +2466,10 @@
 
     dailyOverridesRef.on("value", snapshot => {
       dailyOverrides = snapshot.val() || {};
+    });
+
+    monthClosuresRef.on("value", snapshot => {
+      monthClosures = snapshot.val() || {};
     });
   </script>
 </body>
