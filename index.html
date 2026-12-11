@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1732288795593063"
-     crossorigin="anonymous"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1732288795593063"
+     crossorigin="anonymous"></script>
+  <link rel="preload" as="image" href="Barberia.jfif" fetchpriority="high" />
+  <link rel="preconnect" href="https://www.gstatic.com" />
   <title>La Pinta Barber | Reserva tu cita</title>
   <meta name="description" content="Agenda tu cita en La Pinta Barber de forma rápida y sencilla." />
   <link rel="icon" type="image/jpeg" href="logo.jpeg" />
@@ -765,6 +767,8 @@
       }
     }
 
+    .sticky-cta{display:none}
+    @media(max-width:640px){.sticky-cta{display:block;position:fixed;left:16px;right:16px;bottom:calc(12px + var(--safe-bottom));z-index:50;padding:16px;border-radius:14px;background:var(--blue);color:#fff;text-align:center;font-weight:800;text-decoration:none;box-shadow:var(--shadow)}.page{padding-bottom:90px!important}}
   </style>
 </head>
 <body>
@@ -787,7 +791,7 @@
 
     <main class="hero" id="inicio">
       <div class="hero-photo" aria-hidden="true">
-        <img src="Barberia.jfif" alt="" />
+        <img src="Barberia.jfif" alt="" fetchpriority="high" decoding="async" />
       </div>
       <section class="hero-content">
         <div class="status-line">
@@ -835,6 +839,7 @@
                   src="banreservas.png"
                   alt=""
                   class="bank-logo"
+                  loading="lazy"
                   onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
                 />
                 <div class="bank-logo-fallback banreservas">BR</div>
@@ -863,6 +868,7 @@
                   src="popular.png"
                   alt=""
                   class="bank-logo"
+                  loading="lazy"
                   onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
                 />
                 <div class="bank-logo-fallback popular">BP</div>
@@ -899,6 +905,8 @@
       </article>
     </section>
   </div>
+
+  <a class="sticky-cta" href="cita.html">Agendar cita</a>
 
   <script>
     function copyTextFallback(text) {
@@ -983,6 +991,7 @@
     const shopStatusRef = db.ref("shopStatus");
     const customClosuresRef = db.ref("customClosures");
     const dailyOverridesRef = db.ref("dailyOverrides");
+    const monthClosuresRef = db.ref("monthClosures");
     const statusBadge = document.getElementById("shopStatusBadge");
     const homeDateInput = document.getElementById("homeDateInput");
     const homeScheduleText = document.getElementById("homeScheduleText");
@@ -994,6 +1003,7 @@
     let slotLocks = {};
     let customClosures = {};
     let dailyOverrides = {};
+    let monthClosures = {};
     let shopIsOpen = true;
     let sundayOpen = false;
     let tuesdayOpen = false;
@@ -1158,6 +1168,11 @@
       }
 
       if (dateString === today && !shopIsOpen && !override?.forceOpen) return null;
+
+      const monthKey = dateString.slice(0, 7);
+      if (monthClosures[monthKey] && !override?.forceOpen) {
+        return null;
+      }
 
       const day = getDayFromDate(dateString);
       let config = null;
@@ -1332,6 +1347,11 @@
 
     dailyOverridesRef.on("value", snapshot => {
       dailyOverrides = snapshot.val() || {};
+      renderHomeAvailability();
+    });
+
+    monthClosuresRef.on("value", snapshot => {
+      monthClosures = snapshot.val() || {};
       renderHomeAvailability();
     });
 
